@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>강별 — Designer Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FFD54F;
+    --yellow-light: #FFF9E3;
+    --yellow-dark: #F9A825;
+    --black: #111111;
+    --white: #FFFFFF;
+    --gray: #888888;
+    --gray-light: #F5F5F5;
+    --navy: #1A237E;
+    --khaki: #A3B18A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  /* ─── FONT SYSTEM ─── */
+  body {
+    font-family: 'Helvetica Neue', Helvetica, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  strong, em {
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  /* ─── CUSTOM CURSOR ─── */
+  @media (hover: hover) and (pointer: fine) {
+    body, a, button, .palette-swatch, .keyword-tag, .clickable-item, .modal-close {
+      cursor: none !important;
+    }
+  }
+
+  .custom-cursor {
+    position: fixed;
+    top: 0; left: 0;
+    width: 16px; 
+    height: 16px;
+    background-color: #fff;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 999999;
+    mix-blend-mode: difference;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
+                height 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.3s ease;
+    transform-origin: center;
+    will-change: transform, width, height;
+  }
+
+  /* 스크롤 다운 활성화 */
+  .custom-cursor.is-scroll-down {
+    width: 72px;
+    height: 72px;
+  }
+  
+  /* 요소 위에 올렸을 때 (VIEW 커서 - 스크롤 다운과 동일한 크기 및 옐로우 색상 변환) */
+  .custom-cursor.is-hovering {
+    width: 72px;
+    height: 72px;
+    background-color: var(--yellow);
+  }
+  .custom-cursor.is-hovering .cursor-content { display: none; }
+  .custom-cursor.is-hovering::after {
+    content: 'VIEW';
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #000;
+    letter-spacing: 2px;
+  }
+
+  .cursor-content {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .custom-cursor.is-scroll-down .cursor-content {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .cursor-text-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; 
+    height: 100%;
+    animation: spinText 10s linear infinite;
+  }
+  @keyframes spinText {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .cursor-arrow {
+    width: 20px;
+    height: 20px;
+    animation: bounceArrow 1.5s ease-in-out infinite;
+  }
+  @keyframes bounceArrow {
+    0%, 100% { transform: translateY(-3px); }
+    50% { transform: translateY(3px); }
+  }
+
+  /* ─── SCROLL REVEAL BASE CLASS ─── */
+  .reveal-item {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal-item.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 30px 80px;
+    mix-blend-mode: normal;
+  }
+  nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(17,17,17,0.85);
+    backdrop-filter: blur(8px);
+    z-index: -1;
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 4px;
+    color: var(--yellow);
+  }
+  .nav-links {
+    display: flex;
+    gap: 50px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--yellow); }
+
+  /* ─── HERO ─── */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 60px;
+    z-index: 1;
+  }
+  
+  .hero-bg-portfolio {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(100px, 22vw, 380px);
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(255, 255, 255, 0.07);
+    letter-spacing: 8px;
+    z-index: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hero-center-name {
+    position: relative;
+    z-index: 1;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 12vw, 200px);
+    line-height: 1;
+    letter-spacing: -2px;
+    color: var(--white);
+    text-align: center;
+  }
+  .hero-center-name span {
+    color: var(--yellow);
+  }
+
+  .hero-bottom-left {
+    position: absolute;
+    bottom: 80px;
+    left: 80px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .hero-slogan {
+    border-left: 3px solid var(--yellow);
+    padding-left: 20px;
+    margin-bottom: 30px;
+  }
+  .hero-slogan p {
+    font-size: 16px;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.8);
+    font-weight: 400;
+  }
+  .hero-slogan strong {
+    color: var(--yellow);
+    font-weight: 700;
+    font-size: 20px;
+    display: block;
+    margin-bottom: 10px;
+  }
+  
+  .hero-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 600px;
+  }
+  .keyword-tag {
+    padding: 8px 16px;
+    border: 1px solid rgba(255,213,79,0.3);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    color: var(--yellow);
+    background: rgba(17,17,17,0.4);
+    backdrop-filter: blur(4px);
+    transition: all 0.2s;
+  }
+  .keyword-tag:hover {
+    background: var(--yellow);
+    color: var(--black);
+    transform: translateY(-2px);
+  }
+
+  /* ─── SECTION BASE (여백 축소 및 페이퍼 스태킹 유지) ─── */
+  section { 
+    padding: 140px 80px; 
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* Paper Stacking Layering */
+  #about {
+    z-index: 2; margin-top: -60px;
+    border-radius: 60px 60px 0 0;
+    box-shadow: 0 -30px 60px rgba(0,0,0,0.5);
+    background: var(--white); color: var(--black);
+  }
+  #colors {
+    z-index: 3; margin-top: -60px;
+    border-radius: 60px 60px 0 0;
+    box-shadow: 0 -30px 60px rgba(0,0,0,0.1);
+    background: var(--white);
+    color: var(--black);
+  }
+  #career-awards {
+    z-index: 4; margin-top: -60px;
+  }
+  #certs {
+    z-index: 5; margin-top: -60px;
+    border-radius: 60px 60px 0 0;
+    box-shadow: 0 -30px 60px rgba(0,0,0,0.7);
+    background: var(--white); color: var(--black);
+  }
+  footer { z-index: 6; position: relative; }
+
+  /* ─── SECTION HEADER ─── */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 30px;
+    margin-bottom: 80px; 
+  }
+  .section-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 16px;
+    color: var(--yellow);
+    letter-spacing: 2px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(60px, 8vw, 120px);
+    letter-spacing: 2px;
+    color: var(--white);
+    line-height: 1;
+  }
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+    margin-bottom: 8px;
+  }
+
+  #about .section-title, #certs .section-title { color: var(--black); }
+  #about .section-line, #certs .section-line { background: rgba(0,0,0,0.1); }
+  #colors .section-title { color: var(--black); }
+  #colors .section-line { background: rgba(0,0,0,0.08); }
+  #colors .section-num { color: var(--yellow-dark); }
+
+  /* ─── ABOUT ─── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 40px;
+  }
+  .about-card {
+    background: var(--gray-light);
+    padding: 60px 48px;
+    position: relative;
+    border-radius: 20px;
+    transition: transform 0.3s, opacity 0.6s ease, transform 0.6s ease;
+  }
+  .about-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.05); }
+  .about-card.yellow { background: var(--yellow); color: var(--black); }
+  .about-card-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.5;
+    margin-bottom: 24px;
+  }
+  .about-card p { font-size: 15px; line-height: 1.9; opacity: 0.7; }
+  .about-card.yellow p { opacity: 0.8; }
+  .identity-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .identity-chip {
+    background: rgba(0,0,0,0.06);
+    font-size: 13px;
+    padding: 8px 16px;
+    font-family: 'Space Mono', monospace;
+    border-radius: 4px;
+  }
+  .about-card.yellow .identity-chip { background: rgba(0,0,0,0.15); }
+
+  /* ─── COLOR PALETTE ─── */
+  .palette-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: center;
+  }
+  .palette-swatch {
+    height: 300px; width: 100%; max-width: 300px; margin: 0 auto;
+    border-radius: 50%; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-end; padding: 40px;
+  }
+  .palette-swatch.reveal-item {
+    transition: opacity 0.8s ease, transform 0.8s ease, max-width 0.6s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  .palette-swatch:hover { max-width: 100%; border-radius: 20px; }
+  .palette-swatch::before {
+    content: attr(data-hex); position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px; opacity: 0; letter-spacing: 2px; transition: opacity 0.4s ease; pointer-events: none; z-index: 1;
+  }
+  .palette-swatch:hover::before { opacity: 0.15; }
+  .swatch-center-num {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700;
+    letter-spacing: 1px; opacity: 1; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none; white-space: nowrap;
+  }
+  .palette-swatch:hover .swatch-center-num { opacity: 0; transform: translate(-50%, -80%) scale(0.8); }
+  .swatch-content {
+    width: 100%; display: flex; flex-direction: column; opacity: 0;
+    transform: translateY(15px); transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none; z-index: 2;
+  }
+  .palette-swatch:hover .swatch-content { opacity: 1; transform: translateY(0); }
+  .swatch-name { font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .swatch-desc { font-size: 14px; opacity: 0.7; margin-top: 6px; }
+  .swatch-hex { font-family: 'Space Mono', monospace; font-size: 15px; margin-top: 12px; opacity: 0.9; }
+
+  /* ─── TYPOGRAPHY: 한글 주요 제목 Bold ─── */
+  .about-card h3, .footer-left .f-name {
+    font-family: 'Helvetica Neue', Helvetica, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+    font-weight: 700;
+  }
+  .about-card h3 { font-size: 28px; letter-spacing: -0.5px; margin-bottom: 16px; }
+
+  /* ─── CAREER + AWARDS 통합 섹션 (Poster Grid v2) ─── */
+  #career-awards {
+    z-index: 4; margin-top: -60px;
+    border-radius: 60px 60px 0 0;
+    box-shadow: 0 -30px 60px rgba(0,0,0,0.6);
+    background: #0D0D0D;
+    padding: 120px 0 140px;
+    overflow: hidden;
+  }
+  #career-awards .section-header {
+    padding: 0 80px;
+    margin-bottom: 64px;
+  }
+  #career-awards .section-title { color: var(--white); }
+  #career-awards .section-line { background: rgba(255,255,255,0.08); }
+  #career-awards .section-num { color: var(--yellow); }
+
+  .poster-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--yellow);
+    padding: 0 80px;
+    margin-bottom: 28px;
+  }
+
+  /* ── 그리드 페이퍼 배경 블록 ── */
+  .poster-block {
+    position: relative;
+    padding: 0 80px;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+    background-size: 48px 48px;
+    margin-bottom: 110px;
+  }
+  .poster-block:last-of-type { margin-bottom: 0; }
+
+  /* ── 12컬럼 가변 그리드 ── */
+  .poster-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 28px;
+    padding: 28px 0;
+  }
+  .span-3 { grid-column: span 3; }
+  .span-4 { grid-column: span 4; }
+  .span-5 { grid-column: span 5; }
+  .span-6 { grid-column: span 6; }
+  .span-7 { grid-column: span 7; }
+  .span-8 { grid-column: span 8; }
+  .span-12 { grid-column: span 12; }
+
+  /* ── 카드 베이스 ── */
+  .poster-card {
+    background: #15161d;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.35s cubic-bezier(0.16,1,0.3,1), box-shadow 0.35s ease, border-color 0.35s ease;
+  }
+  .poster-card.clickable-item { margin: 0; }
+  .poster-card.clickable-item:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 48px rgba(0,0,0,0.45);
+    border-color: rgba(255,213,79,0.25);
+  }
+
+  /* ── 시각 영역 (이미지/패턴) ── */
+  .poster-card-visual {
+    height: 210px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .poster-card-visual::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 12px);
+  }
+  .poster-img-placeholder {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.15);
+    position: relative; z-index: 1;
+  }
+  .bp-1 { background: radial-gradient(circle at 25% 30%, rgba(255,213,79,0.18), transparent 45%), radial-gradient(circle at 75% 75%, rgba(26,35,126,0.55), transparent 50%), #15161d; }
+  .bp-2 { background: radial-gradient(circle at 70% 25%, rgba(163,177,138,0.22), transparent 45%), radial-gradient(circle at 25% 80%, rgba(26,35,126,0.45), transparent 50%), #15161d; }
+  .bp-3 { background: radial-gradient(circle at 30% 70%, rgba(255,213,79,0.15), transparent 45%), radial-gradient(circle at 80% 30%, rgba(163,177,138,0.25), transparent 50%), #15161d; }
+  .bp-4 { background: radial-gradient(circle at 75% 70%, rgba(26,35,126,0.5), transparent 45%), radial-gradient(circle at 20% 25%, rgba(255,213,79,0.14), transparent 50%), #15161d; }
+  .bp-5 { background: radial-gradient(circle at 50% 50%, rgba(163,177,138,0.2), transparent 50%), radial-gradient(circle at 85% 15%, rgba(255,213,79,0.16), transparent 45%), #15161d; }
+  .bp-award-1 { background: radial-gradient(circle at 30% 30%, rgba(255,213,79,0.22), transparent 45%), radial-gradient(circle at 75% 75%, rgba(26,35,126,0.5), transparent 50%), #15161d; }
+  .bp-award-2 { background: radial-gradient(circle at 70% 30%, rgba(26,35,126,0.55), transparent 45%), radial-gradient(circle at 25% 75%, rgba(163,177,138,0.22), transparent 50%), #15161d; }
+
+  /* 호버 VIEW 오버레이 */
+  .poster-img-overlay {
+    position: absolute; inset: 0;
+    background: rgba(255,213,79,0.85);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.25s ease;
+    z-index: 2;
+  }
+  .poster-card:hover .poster-img-overlay { opacity: 1; }
+  .poster-img-overlay span {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px; font-weight: 700; letter-spacing: 3px; color: #111;
+  }
+
+  /* 수상 배지 — 썸네일 우상단 */
+  .poster-badge {
+    position: absolute;
+    top: 14px; right: 14px;
+    z-index: 1;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 6px 12px;
+    background: rgba(17,17,17,0.75);
+    border: 1px solid rgba(255,213,79,0.5);
+    color: var(--yellow);
+    border-radius: 20px;
+    backdrop-filter: blur(4px);
+  }
+
+  /* ── 텍스트 카드 시각 영역 ── */
+  .poster-visual-text {
+    background: linear-gradient(135deg, rgba(163,177,138,0.10), rgba(255,213,79,0.04));
+    align-items: flex-start;
+    justify-content: center;
+    padding: 0 30px;
+  }
+  .poster-visual-text .pv-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    color: rgba(163,177,138,0.55);
+    line-height: 1;
+    position: relative; z-index: 1;
+  }
+  .poster-visual-text .pv-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-top: 12px;
+    position: relative; z-index: 1;
+  }
+
+  /* ── 통계 카드 시각 영역 ── */
+  .poster-visual-stat {
+    background: rgba(255,213,79,0.04);
+    align-items: flex-start;
+    justify-content: center;
+    padding: 0 30px;
+  }
+  .poster-visual-stat .pv-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    color: var(--yellow);
+    line-height: 1;
+    position: relative; z-index: 1;
+  }
+  .poster-visual-stat .pv-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    margin-top: 12px;
+    line-height: 1.9;
+    position: relative; z-index: 1;
+  }
+
+  /* ── 장식용 빈 셀 ── */
+  .poster-visual-deco {
+    background: transparent;
+    align-items: center;
+    justify-content: center;
+  }
+  .poster-card-deco {
+    background: transparent;
+    border: 1px dashed rgba(255,255,255,0.08);
+  }
+  .poster-card-deco:hover { transform: none; box-shadow: none; border-color: rgba(255,255,255,0.08); }
+  .poster-deco-star {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 110px;
+    color: rgba(255,213,79,0.06);
+    line-height: 1;
+    user-select: none;
+  }
+
+  /* ── 카드 본문 ── */
+  .poster-card-body {
+    padding: 26px 28px 30px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .poster-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,213,79,0.15);
+    width: fit-content;
+  }
+  .poster-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+  .poster-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.6;
+    margin-top: auto;
+  }
+
+  /* ── 텍스트 리스트 카드 본문 ── */
+  .poster-list-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 18px;
+  }
+  .poster-list ul { display: flex; flex-direction: column; gap: 16px; }
+  .poster-list li {
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.5);
+    padding-left: 16px;
+    position: relative;
+  }
+  .poster-list li::before {
+    content: '';
+    position: absolute; left: 0; top: 7px;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: rgba(255,213,79,0.4);
+  }
+  .poster-list li strong {
+    display: block;
+    color: rgba(255,255,255,0.85);
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  /* ── AWARDS 빅 타이포 디바이더 ── */
+  .poster-divider-row {
+    grid-column: 1 / 9;
+    padding: 36px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .poster-divider-row h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 11vw, 160px);
+    line-height: 0.92;
+    letter-spacing: 4px;
+    color: var(--yellow);
+  }
+  .poster-divider-sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+    margin-top: 12px;
+  }
+
+  /* ── 독서 경진대회 강조 카드 ── */
+  .poster-card-readbook .poster-card-body {
+    justify-content: center;
+  }
+  .poster-card-readbook .poster-title { font-size: 17px; margin-bottom: 10px; }
+  .poster-card-readbook .pas-badge {
+    display: inline-block;
+    margin-top: 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; letter-spacing: 2px;
+    padding: 8px 16px;
+    border: 1px solid rgba(255,213,79,0.4);
+    color: var(--yellow);
+    border-radius: 30px;
+    width: fit-content;
+  }
+
+  @media (max-width: 900px) {
+    .span-3, .span-4, .span-5, .span-6, .span-7, .span-8 { grid-column: span 12; }
+    .poster-divider-row { grid-column: 1 / -1; }
+    .poster-block, #career-awards .section-header, .poster-label { padding-left: 32px; padding-right: 32px; }
+    .poster-divider-row h2 { font-size: 64px; }
+    .poster-card-deco { display: none; }
+  }
+
+  /* ─── CERTS ─── */
+  .certs-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .cert-card { background: var(--gray-light); padding: 48px 40px; position: relative; border-radius: 20px; overflow: hidden; }
+  .cert-card::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 4px; background: var(--yellow-dark); transition: width 0.3s; }
+  .cert-card:hover::after { width: 100%; }
+  .cert-name { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1px; margin-bottom: 12px; }
+  .cert-detail { font-size: 14px; color: var(--gray); line-height: 1.7; }
+
+  /* ─── FOOTER ─── */
+  footer { background: var(--black); padding: 80px; border-top: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: space-between; }
+  .footer-left .f-name { font-size: 36px; letter-spacing: 1px; color: var(--yellow); }
+  .footer-left .f-tagline { font-size: 14px; color: var(--gray); font-family: 'Space Mono', monospace; letter-spacing: 2px; margin-top: 8px; }
+  .footer-right { font-family: 'Space Mono', monospace; font-size: 13px; color: var(--gray); text-align: right; letter-spacing: 1px; line-height: 1.8; }
+
+  /* ─── STORYTELLING BLOCK ─── */
+  .story-block { background: var(--black); border: 1px solid rgba(255,213,79,0.12); padding: 80px; border-radius: 20px; margin-top: 40px; position: relative; overflow: hidden; }
+  .story-block::before { content: '"'; position: absolute; top: -40px; left: 40px; font-family: 'Bebas Neue', sans-serif; font-size: 240px; color: rgba(255,213,79,0.06); line-height: 1; }
+  .story-quote { font-size: 28px; font-weight: 700; line-height: 1.6; color: var(--white); position: relative; z-index: 1; }
+  .story-quote em { color: var(--yellow); }
+  .story-sub { margin-top: 30px; font-size: 15px; color: rgba(255,255,255,0.5); line-height: 1.8; font-family: 'Space Mono', monospace; letter-spacing: 1px; }
+
+  /* ─── MODAL OVERLAY (클릭 상세페이지 팝업) ─── */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+    z-index: 100000; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .modal-overlay.is-active {
+    opacity: 1;
+    visibility: visible;
+  }
+  .modal-content {
+    width: 90%;
+    max-width: 1000px;
+    background: var(--black);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(40px);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.8);
+  }
+  .modal-overlay.is-active .modal-content {
+    transform: translateY(0);
+  }
+  @media(min-width: 768px) {
+    .modal-content { flex-direction: row; height: 600px; }
+  }
+  .modal-image-placeholder {
+    flex: 1.2;
+    background: #1a1a1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.2);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 2px;
+    min-height: 300px;
+  }
+  .modal-info {
+    flex: 1;
+    padding: 60px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    background: var(--black);
+  }
+  .modal-close {
+    position: absolute;
+    top: 24px; right: 24px;
+    background: none; border: none;
+    color: #fff; font-size: 28px;
+    opacity: 0.5; transition: opacity 0.2s;
+    z-index: 2;
+  }
+  .modal-close:hover { opacity: 1; }
+  .modal-title { font-size: 28px; font-weight: 700; margin-bottom: 16px; color: var(--yellow); }
+  .modal-desc { font-size: 15px; line-height: 1.8; color: rgba(255,255,255,0.7); margin-bottom: 24px; }
+  .modal-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .modal-tags span { padding: 6px 12px; background: rgba(255,213,79,0.1); color: var(--yellow); font-size: 11px; font-family: 'Space Mono', monospace; border-radius: 4px; }
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">GB</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Profile</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#career-awards">Career & Awards</a></li>
+    <li><a href="#certs">Certs</a></li>
+  </ul>
+</nav>
+
+<section id="hero" style="min-height: 100vh; padding-top: 0;">
+  <div class="hero-bg-portfolio">PORTFOLIO</div>
+  <div class="hero-center-name">
+    KANG <span>BYEOL</span>
+  </div>
+  <div class="hero-bottom-left">
+    <div class="hero-slogan">
+      <p><strong>"의미 없는 디자인은 없다."</strong></p>
+      <p>끈기로 가치의 완성을 그리는<br>성장형 디자이너 강별입니다.</p>
+    </div>
+    <div class="hero-keywords">
+      <span class="keyword-tag">성장</span>
+      <span class="keyword-tag">의미</span>
+      <span class="keyword-tag">섬세함</span>
+      <span class="keyword-tag">끈기</span>
+      <span class="keyword-tag">다재다능</span>
+      <span class="keyword-tag">열정</span>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">ABOUT</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="about-grid">
+    <div class="about-card yellow reveal-item">
+      <div class="about-card-label">Identity</div>
+      <h3>가치관 및 성향</h3>
+      <p>차분한 성품과 남다른 끈기를 바탕으로,<br>매 프로젝트마다 완성도를 극대화하는 다재다능한 크리에이터입니다.</p>
+      <div class="identity-list">
+        <span class="identity-chip">꼼꼼함</span>
+        <span class="identity-chip">끈기</span>
+        <span class="identity-chip">차분함</span>
+        <span class="identity-chip">다재다능</span>
+        <span class="identity-chip">열정</span>
+        <span class="identity-chip">친칠라</span>
+      </div>
+    </div>
+    <div class="about-card reveal-item" style="grid-row: span 1; background: #1A1A1A; color: #fff;">
+      <div class="about-card-label" style="color: rgba(255,255,255,0.4);">Storytelling</div>
+      <h3 style="color: var(--yellow);">내러티브 레이아웃 설계</h3>
+      <p style="color: rgba(255,255,255,0.65);">모든 경험을 하나의 유기적인 스토리로 연결합니다. 견고한 레이아웃 시스템을 선제적으로 구축한 뒤 그 위에 깊이 있는 의미를 채워나가며, 어떠한 과제도 끝까지 완수해냅니다.</p>
+      <div class="identity-list" style="margin-top:14px;">
+        <span class="identity-chip" style="background:rgba(255,213,79,0.12); color:var(--yellow);">레이아웃 우선</span>
+        <span class="identity-chip" style="background:rgba(255,213,79,0.12); color:var(--yellow);">끝까지 완성</span>
+        <span class="identity-chip" style="background:rgba(255,213,79,0.12); color:var(--yellow);">의미있는 디자인</span>
+      </div>
+    </div>
+    <div class="about-card reveal-item">
+      <div class="about-card-label">Design Field</div>
+      <h3>전문 역량</h3>
+      <p>브랜딩, 포스터, 인포그래픽부터 Figma 중심의 UI/UX까지 명확한 시각 언어로 정교하게 메시지를 설계합니다. After Effects를 활용한 모션 그래픽 및 3D 그래픽 부문에서도 폭넓은 수행 경험을 보유하고 있습니다.</p>
+      <div class="identity-list" style="margin-top:14px;">
+        <span class="identity-chip">Graphic</span>
+        <span class="identity-chip">Figma</span>
+        <span class="identity-chip">After Effects</span>
+        <span class="identity-chip">3D</span>
+      </div>
+    </div>
+  </div>
+  <div class="story-block reveal-item">
+    <p class="story-quote">
+      학습과 도전의 전 과정을 포트폴리오 스토리에 담아내며,<br>
+      사소한 아이디어조차 <em>시각적 결과물로 끝까지 책임지고 구체화</em>합니다.
+    </p>
+    <div class="story-sub">
+      개발 프로젝트부터 모션 그래픽, 학과 디자인 랩 활동, 매일 지속되는 디자인 챌린지와 공모전 수상에 이르기까지 무한한 스펙트럼의 경험들을 견고한 성장의 궤적으로 증명합니다.
+    </div>
+  </div>
+</section>
+
+<section id="colors">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">COLOR SYSTEM</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="palette-grid">
+    <div class="palette-swatch reveal-item" data-hex="FFD54F" style="background:#FFD54F; color:#111;">
+      <div class="swatch-center-num">#FFD54F</div>
+      <div class="swatch-content">
+        <div class="swatch-name">Warm Yellow</div>
+        <div class="swatch-desc">별과 열정의 상징 · Primary</div>
+        <div class="swatch-hex">#FFD54F</div>
+      </div>
+    </div>
+    <div class="palette-swatch reveal-item" data-hex="A3B18A" style="background:#A3B18A; color:#111;">
+      <div class="swatch-center-num">#A3B18A</div>
+      <div class="swatch-content">
+        <div class="swatch-name">Sage Khaki</div>
+        <div class="swatch-desc">차분함과 안정감 · Sub</div>
+        <div class="swatch-hex">#A3B18A</div>
+      </div>
+    </div>
+    <div class="palette-swatch reveal-item" data-hex="1A237E" style="background:#1A237E; color:#fff;">
+      <div class="swatch-center-num">#1A237E</div>
+      <div class="swatch-content">
+        <div class="swatch-name">Deep Navy</div>
+        <div class="swatch-desc">신뢰감과 전문성 · Strong</div>
+        <div class="swatch-hex">#1A237E</div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+    <div style="background:rgba(0,0,0,0.04); padding:60px; border-radius:20px; border:1px solid rgba(0,0,0,0.06);" class="reveal-item">
+      <div style="font-family:'Space Mono',monospace; font-size:12px; letter-spacing:3px; color:var(--yellow-dark); text-transform:uppercase; margin-bottom:24px;">Color Philosophy</div>
+      <p style="font-size:15px; line-height:1.9; color:rgba(0,0,0,0.6);">
+        디자인 방법론과 데이터 분석을 통해 도출된 고유의 컬러 시스템입니다. Warm Yellow는 디자이너의 성명인 '별'과 뜨거운 열정을 상징하며, Sage Khaki는 정교하고 차분한 작업 방식을 반영합니다. Deep Navy는 시각적 안정감과 함께 디자이너로서의 전문성과 깊은 신뢰감을 나타냅니다.
+      </p>
+    </div>
+    <div style="background:rgba(0,0,0,0.04); padding:60px; border-radius:20px; display:flex; align-items:center; gap:20px; border:1px solid rgba(0,0,0,0.06);" class="reveal-item">
+      <div style="flex:1; height:80px; background:#FFD54F; display:flex; align-items:center; justify-content:center; font-family:'Space Mono',monospace; font-size:12px; color:#111; font-weight:700; border-radius:8px;">PRIMARY</div>
+      <div style="flex:1; height:80px; background:#A3B18A; display:flex; align-items:center; justify-content:center; font-family:'Space Mono',monospace; font-size:12px; color:#111; font-weight:700; border-radius:8px;">SUB</div>
+      <div style="flex:1; height:80px; background:#1A237E; display:flex; align-items:center; justify-content:center; font-family:'Space Mono',monospace; font-size:12px; color:#fff; font-weight:700; border-radius:8px;">STRONG</div>
+      <div style="flex:1; height:80px; background:#111111; display:flex; align-items:center; justify-content:center; font-family:'Space Mono',monospace; font-size:12px; color:#fff; font-weight:700; border-radius:8px;">BG</div>
+    </div>
+  </div>
+</section>
+
+<section id="career-awards">
+  <div class="section-header reveal-item">
+    <span class="section-num">03</span>
+    <h2 class="section-title">CAREER &amp; AWARDS</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- ── CAREER GRID ── -->
+  <div class="poster-label reveal-item">Career — Projects &amp; Activities</div>
+  <div class="poster-block">
+    <div class="poster-grid">
+
+      <!-- 01. Java -->
+      <div class="poster-card span-5 clickable-item reveal-item"
+           onclick="openModal('Java 프로젝트 — 타임 리사이클', '재활용 프로세스를 직관적으로 시각화한 Java 기반 애플리케이션 개발입니다. 데이터베이스 설계부터 UI 레이아웃까지 전 과정을 경험했습니다.', '#Java', '#UI Design')">
+        <div class="poster-card-visual bp-1">
+          <span class="poster-img-placeholder">IMAGE</span>
+          <div class="poster-img-overlay"><span>VIEW</span></div>
+        </div>
+        <div class="poster-card-body">
+          <div class="poster-tag">Project 01 · #Java</div>
+          <div class="poster-title">타임 리사이클</div>
+          <div class="poster-sub">재활용 프로세스를 직관적으로 시각화한 Java 기반 애플리케이션 개발</div>
+        </div>
+      </div>
+
+      <!-- 02. After Effects -->
+      <div class="poster-card span-4 clickable-item reveal-item"
+           onclick="openModal('After Effects — 일본 드림업 영상 제작', '일본 연계 드림업 영상 콘텐츠 기획 및 모션 그래픽 제작을 총괄한 프로젝트입니다. 역동적인 화면 전환과 타이포그래피 애니메이션에 집중했습니다.', '#After Effects', '#Motion')">
+        <div class="poster-card-visual bp-2">
+          <span class="poster-img-placeholder">IMAGE</span>
+          <div class="poster-img-overlay"><span>VIEW</span></div>
+        </div>
+        <div class="poster-card-body">
+          <div class="poster-tag">Project 02 · #After Effects</div>
+          <div class="poster-title">일본 드림업 영상 제작</div>
+          <div class="poster-sub">영상 콘텐츠 기획 및 모션 그래픽 제작 총괄</div>
+        </div>
+      </div>
+
+      <!-- 03. D-Lab -->
+      <div class="poster-card span-3 clickable-item reveal-item"
+           onclick="openModal('D-Lab 디자인 랩', '학과 브랜드 굿즈 디자인 프로덕트를 설계하고 오프라인 편집 디자인을 주도하여 실제 결과물로 배포한 경험입니다.', '#Branding', '#Editorial')">
+        <div class="poster-card-visual bp-4">
+          <span class="poster-img-placeholder">IMAGE</span>
+          <div class="poster-img-overlay"><span>VIEW</span></div>
+        </div>
+        <div class="poster-card-body">
+          <div class="poster-tag">Activity 01</div>
+          <div class="poster-title">D-Lab 디자인 랩</div>
+          <div class="poster-sub">브랜드 굿즈 디자인 및 오프라인 편집 디자인 수행</div>
+        </div>
+      </div>
+
+      <!-- 04. HTML -->
+      <div class="poster-card span-4 clickable-item reveal-item"
+           onclick="openModal('HTML — 인터랙티브 퍼스널 웹사이트', '웹 표준을 준수한 반응형 포트폴리오 웹 인터페이스를 설계하고 직접 퍼블리싱까지 구현한 프로젝트입니다.', '#HTML', '#CSS')">
+        <div class="poster-card-visual bp-3">
+          <span class="poster-img-placeholder">IMAGE</span>
+          <div class="poster-img-overlay"><span>VIEW</span></div>
+        </div>
+        <div class="poster-card-body">
+          <div class="poster-tag">Project 03 · #HTML</div>
+          <div class="poster-title">인터랙티브 퍼스널 웹사이트</div>
+          <div class="poster-sub">웹 표준을 준수한 반응형 포트폴리오 인터페이스 설계 및 직접 구현</div>
+        </div>
+      </div>
+
+      <!-- 05. 학술 및 대외 활동 (텍스트) -->
+      <div class="poster-card span-5 reveal-item">
+        <div class="poster-card-visual poster-visual-text">
+          <div class="pv-num">A.</div>
+          <div class="pv-label">Academic &amp; Outreach</div>
+        </div>
+        <div class="poster-card-body poster-list">
+          <div class="poster-list-title">학술 및 대외 활동</div>
+          <ul>
+            <li><strong>완벽한 스토리보드 만들기</strong>비주얼 내러티브 구성 매체 심화 연구</li>
+            <li><strong>폰트의 비밀</strong>타이포그래피 원리 학습</li>
+            <li><strong>기차타고 북 피크닉</strong>인문학 인사이트 확장 문화 캠페인 참여</li>
+            <li><strong>직업계고 영화 상영회 &amp; 라운드토크</strong>문화 콘텐츠 산업 전문가 세션 참석</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 06. Code us -->
+      <div class="poster-card span-3 clickable-item reveal-item"
+           onclick="openModal('Code us 일일 챌린지', '동아리 공식 비주얼 아이덴티티(BI) 수립하고, 매일 1일 1디자인 챌린지를 꾸준히 수행하며 시각적 감각을 훈련하고 있습니다.', '#BI', '#Daily Design')">
+        <div class="poster-card-visual bp-5">
+          <span class="poster-img-placeholder">IMAGE</span>
+          <div class="poster-img-overlay"><span>VIEW</span></div>
+        </div>
+        <div class="poster-card-body">
+          <div class="poster-tag">Activity 02</div>
+          <div class="poster-title">Code us 일일 챌린지</div>
+          <div class="poster-sub">동아리 공식 BI 수립 및 1일 1디자인 챌린지 수행 중</div>
+        </div>
+      </div>
+
+      <!-- 07. 공모전 도전 이력 (텍스트) -->
+      <div class="poster-card span-7 reveal-item">
+        <div class="poster-card-visual poster-visual-text">
+          <div class="pv-num">B.</div>
+          <div class="pv-label">Competitions</div>
+        </div>
+        <div class="poster-card-body poster-list">
+          <div class="poster-list-title">공모전 도전 이력</div>
+          <ul>
+            <li><strong>창의 아이디어 경진대회</strong>2회 연속 파이널리스트</li>
+            <li><strong>이루미 캐릭터 마케팅 공모전</strong>비주얼 파트 출품</li>
+            <li><strong>파이브스팟 브랜드 캐릭터 공모전</strong>캐릭터 디자인 출품</li>
+            <li><strong>두등공방 일러스트레이션 공모전</strong>디지털 일러스트 출품</li>
+            <li><strong>GR 환경 보존 브랜드 공모전</strong>홍보 비주얼 출품</li>
+            <li><strong>장애인 고용 인식 개선 공모전</strong>포스터 부문 출품</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 08. 통계 카드 -->
+      <div class="poster-card span-5 reveal-item">
+        <div class="poster-card-visual poster-visual-stat">
+          <div class="pv-num">06</div>
+          <div class="pv-label">Projects &amp;<br>Club Activities<br>in Progress</div>
+        </div>
+        <div class="poster-card-body">
+          <div class="poster-title">꾸준히 이어지는 작업들</div>
+          <div class="poster-sub">교과 프로젝트부터 동아리 활동, 1일 1디자인 챌린지까지 — 매 순간을 기록하고 쌓아가는 과정 그 자체가 포트폴리오입니다.</div>
+        </div>
+      </div>
+
+      <!-- ── AWARDS 디바이더 ── -->
+      <div class="poster-divider-row reveal-item">
+        <h2>AWARDS</h2>
+        <span class="poster-divider-sub">수상 이력</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── AWARDS GRID ── -->
+  <div class="poster-block">
+    <div class="poster-grid">
+
+      <!-- Award 01. 마음건강 -->
+      <div class="poster-card span-7 clickable-item reveal-item"
+           onclick="openModal('학생 마음건강 공모전 인포그래픽 부문 (최우수상)', '복잡한 정신 건강 관련 통계 데이터를 누구나 쉽게 이해할 수 있도록 직관적이고 감성적인 인포그래픽으로 풀어내어 최우수상을 수상했습니다.', '#Infographic', '#Award')">
+        <div class="poster-card-visual bp-award-1">
+          <span class="poster-img-placeholder">IMAGE</span>
+          <div class="poster-badge">최우수상</div>
+          <div class="poster-img-overlay"><span>VIEW</span></div>
+        </div>
+        <div class="poster-card-body">
+          <div class="poster-tag">2025 · #Infographic</div>
+          <div class="poster-title">학생 마음건강 공모전 인포그래픽 부문</div>
+          <div class="poster-sub">정교한 시각화 메커니즘을 인정받은 정보 디자인 설계</div>
+        </div>
+      </div>
+
+      <!-- Award 02. 창업경진대회 -->
+      <div class="poster-card span-5 clickable-item reveal-item"
+           onclick="openModal('2025 창업 아이템 비즈니스 경진대회 (우수작 동상)', '새로운 비즈니스 모델에 맞는 브랜드 컨셉과 서비스 UI 레이아웃을 기획하여 발표한 프로젝트입니다.', '#Business', '#UI Design')">
+        <div class="poster-card-visual bp-award-2">
+          <span class="poster-img-placeholder">IMAGE</span>
+          <div class="poster-badge">우수작 동상</div>
+          <div class="poster-img-overlay"><span>VIEW</span></div>
+        </div>
+        <div class="poster-card-body">
+          <div class="poster-tag">2025 · #Business</div>
+          <div class="poster-title">창업 아이템 비즈니스 경진대회</div>
+          <div class="poster-sub">아이디어 구체화 및 기획 레이아웃 우수성 검증</div>
+        </div>
+      </div>
+
+      <!-- Award 03. 독서경진대회 -->
+      <div class="poster-card poster-card-readbook span-5 reveal-item">
+        <div class="poster-card-visual poster-visual-stat">
+          <div class="pv-num">2024</div>
+          <div class="pv-label">School Award</div>
+        </div>
+        <div class="poster-card-body">
+          <div class="poster-title">교내 독서 경진대회 다독상</div>
+          <div class="poster-sub">지속적인 인문학 서적 연구 및 인사이트 축적 성과</div>
+          <span class="pas-badge">최우수상 1위</span>
+        </div>
+      </div>
+
+      <!-- 장식용 빈 셀 -->
+      <div class="poster-card poster-card-deco span-7 reveal-item">
+        <div class="poster-card-visual poster-visual-deco">
+          <span class="poster-deco-star">★</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+<section id="certs">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2 class="section-title">CERTIFICATES</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="certs-grid">
+    <div class="cert-card reveal-item">
+      <div class="cert-name">GTQ 1급</div>
+      <div class="cert-detail">컴퓨터그래픽스 기술 역량을 입증하는 포토샵 그래픽 자격 고득점 취득</div>
+    </div>
+    <div class="cert-card reveal-item">
+      <div class="cert-name">GTQI 1급</div>
+      <div class="cert-detail">정밀한 일러스트레이션을 활용한 벡터 디자인 전문 자격</div>
+    </div>
+    <div class="cert-card reveal-item">
+      <div class="cert-name">MOS Excel Expert</div>
+      <div class="cert-detail">국제 표준 비즈니스 데이터 관리 및 다차원 스프레드시트 분석 역량</div>
+    </div>
+    <div class="cert-card reveal-item">
+      <div class="cert-name">ITQ 3종 전문기술자격</div>
+      <div class="cert-detail">인터넷, 데이터 가공(Excel), 프레젠테이션 설계 능력을 통합 검증하는 종합 정보기술자격 패키지</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-left">
+    <div class="f-name">강별</div>
+    <div class="f-tagline">끈기와 의미를 끝까지 가져가는 디자이너</div>
+  </div>
+  <div class="footer-right">
+    <div>KANG BYEOL · 강별 · 작은별</div>
+    <div style="margin-top:6px;">Graphic Designer · Visual Storyteller</div>
+    <div style="margin-top:6px; color: rgba(136,136,136,0.5);">© 2025 강별. All rights reserved.</div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="detailModal">
+  <div class="modal-content">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-image-placeholder">
+      <span>IMAGE PLACEHOLDER</span>
+    </div>
+    <div class="modal-info">
+      <h3 class="modal-title" id="modalTitle">타이틀</h3>
+      <p class="modal-desc" id="modalDesc">상세 설명</p>
+      <div class="modal-tags" id="modalTags">
+        </div>
+    </div>
+  </div>
+</div>
+
+<div class="custom-cursor" id="customCursor">
+  <div class="cursor-content">
+    <svg class="cursor-text-svg" viewBox="0 0 100 100">
+      <path id="cursor-circle-path" d="M 50, 50 m -32, 0 a 32,32 0 1, 1 64, 0 a 32,32 0 1, 1 -64, 0" fill="none"/>
+      <text font-family="'Space Mono', monospace" font-size="10.5" font-weight="bold" fill="#000" letter-spacing="1.5">
+        <textPath href="#cursor-circle-path" startOffset="0" textLength="195">SCROLL DOWN • SCROLL DOWN • </textPath>
+      </text>
+    </svg>
+    <svg class="cursor-arrow" viewBox="0 0 24 24" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <polyline points="19 12 12 19 5 12"></polyline>
+    </svg>
+  </div>
+</div>
+
+<script>
+  // 스크롤 인터랙션 제어
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('is-visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal-item, .about-card, .poster-card, .poster-divider-row, .cert-card, .palette-swatch').forEach(el => {
+    el.classList.add('reveal-item');
+    observer.observe(el);
+  });
+
+  // ─── 마우스 트래킹 커서 로직 ───
+  const cursor = document.getElementById('customCursor');
+  let mouseX = window.innerWidth / 2;
+  let mouseY = window.innerHeight / 2;
+  let cursorX = mouseX;
+  let cursorY = mouseY;
+  let isIdle = false;
+  let idleTimer;
+
+  function cursorLoop() {
+    cursorX += (mouseX - cursorX) * 0.6;
+    cursorY += (mouseY - cursorY) * 0.6;
+    cursor.style.transform = `translate(calc(${cursorX}px - 50%), calc(${cursorY}px - 50%))`;
+    requestAnimationFrame(cursorLoop);
+  }
+  requestAnimationFrame(cursorLoop);
+
+  function updateCursorState() {
+    // 요소에 hover 중이면 scroll down 이펙트가 나오지 않게 방지
+    if (cursor.classList.contains('is-hovering')) {
+      cursor.classList.remove('is-scroll-down');
+      return;
+    }
+
+    const isMainPage = window.scrollY < window.innerHeight * 0.5;
+    if (isMainPage || isIdle) {
+      cursor.classList.add('is-scroll-down');
+    } else {
+      cursor.classList.remove('is-scroll-down');
+    }
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    
+    isIdle = false;
+    updateCursorState();
+
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      isIdle = true;
+      updateCursorState();
+    }, 2000); 
+  });
+
+  window.addEventListener('scroll', () => {
+    isIdle = false;
+    updateCursorState();
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      isIdle = true;
+      updateCursorState();
+    }, 2000);
+  });
+  updateCursorState();
+
+  // ─── 클릭 가능한 아이템 커서 'VIEW' 호버 이펙트 ───
+  document.querySelectorAll('.clickable-item').forEach(item => {    item.addEventListener('mouseenter', () => {
+      cursor.classList.add('is-hovering');
+      updateCursorState();
+    });
+    item.addEventListener('mouseleave', () => {
+      cursor.classList.remove('is-hovering');
+      updateCursorState();
+    });
+  });
+
+  // ─── 모달 제어 스크립트 ───
+  const modal = document.getElementById('detailModal');
+  const modalClose = document.getElementById('modalClose');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalDesc = document.getElementById('modalDesc');
+  const modalTags = document.getElementById('modalTags');
+
+  // 외부에서 호출 가능한 모달 오픈 함수
+  function openModal(title, desc, tag1, tag2) {
+    modalTitle.innerText = title;
+    modalDesc.innerText = desc;
+    modalTags.innerHTML = `<span>${tag1}</span><span>${tag2}</span>`;
+    modal.classList.add('is-active');
+    
+    // 모달이 뜰 때는 VIEW 커서 상태 강제 해제
+    cursor.classList.remove('is-hovering');
+  }
+
+  // 닫기 버튼
+  modalClose.addEventListener('click', () => {
+    modal.classList.remove('is-active');
+  });
+
+  // 빈 배경 클릭 시 닫기
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.classList.remove('is-active');
+    }
+  });
+</script>
+</body>
+</html>
